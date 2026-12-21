@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: "npm" # also covers pnpm
+    directory: "/sdm-tauri"
+    schedule:
+      interval: "weekly"
+    assignees: ["shayanoh"]
+    groups:
+      npm-version-updates:
+        applies-to: version-updates
+        patterns: ["*"]
+      npm-security-updates:
+        applies-to: security-updates
+        patterns: ["*"]
+  - package-ecosystem: "cargo"
+    directory: "/sdm-core"
+    schedule:
+      interval: "weekly"
+    assignees: ["shayanoh"]
+    groups:
+      cargo-version-updates:
+        applies-to: version-updates
+        patterns: ["*"]
+      cargo-security-updates:
+        applies-to: security-updates
+        patterns: ["*"]
