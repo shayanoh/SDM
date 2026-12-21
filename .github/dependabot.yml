@@ -4,6 +4,10 @@ updates:
     directory: "/sdm-tauri"
     schedule:
       interval: "weekly"
+    ignore:
+      # svelte-check can't check .svelte files on TS 7 without @sveltejs/ts-content-mapper
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     assignees: ["shayanoh"]
     groups:
       npm-version-updates:
