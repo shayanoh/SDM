@@ -31,7 +31,7 @@
 <SettingsSection title="Components">
   <div class="line">
     <span>yt-dlp</span>
-    <span class:muted={!status?.ytDlpVersion}>
+    <span class={{ muted: !status?.ytDlpVersion }}>
       {status?.ytDlpVersion ?? "not installed"}
     </span>
   </div>

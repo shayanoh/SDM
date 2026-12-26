@@ -35,14 +35,15 @@
       <li>
         <button
           type="button"
-          class="row"
-          class:selected={ui.tab === row.tab}
+          class={["row", { selected: ui.tab === row.tab }]}
           aria-current={ui.tab === row.tab ? "page" : undefined}
           onclick={() => ui.setTab(row.tab)}
         >
           <span
-            class="icon"
-            class:breathing={row.tab === "downloads" && running > 0}
+            class={[
+              "icon",
+              { breathing: row.tab === "downloads" && running > 0 },
+            ]}
           >
             <Icon name={row.icon} size={16} />
           </span>

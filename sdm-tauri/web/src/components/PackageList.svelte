@@ -82,12 +82,12 @@
     {#each visible as { row, index } (row.kind + row.id)}
       <RowSlot {row} top={offsets[index]} {view} reorderable={allowsReordering}>
         {#if row.kind === "package"}
-          {@const pkg = store.packages.get(row.id)}
+          {const pkg = $derived(store.packages.get(row.id))}
           {#if pkg}
-            {@const sums = completedAggregate(
+            {const sums = $derived(completedAggregate(
               itemIdsByPackage.get(row.id) ?? [],
               store.items,
-            )}
+            ))}
             <PackageHeader
               {pkg}
               {tab}
@@ -101,7 +101,7 @@
             />
           {/if}
         {:else}
-          {@const item = store.items.get(row.id)}
+          {const item = $derived(store.items.get(row.id))}
           {#if item}<ItemRow {item} />{/if}
         {/if}
       </RowSlot>

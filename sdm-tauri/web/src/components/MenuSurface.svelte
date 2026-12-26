@@ -113,8 +113,7 @@
     {:else}
       <button
         type="button"
-        class="entry"
-        class:destructive={entry.destructive}
+        class={["entry", { destructive: entry.destructive }]}
         role="menuitem"
         aria-disabled={entry.disabled === true}
         onmouseenter={() => {

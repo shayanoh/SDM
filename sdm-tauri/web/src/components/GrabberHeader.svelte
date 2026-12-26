@@ -79,9 +79,7 @@
   {/if}
   {#if view.tools}
     <div
-      class="caption"
-      class:error={view.tools.isError}
-      class:secondary={!view.tools.isError}
+      class={["caption", view.tools.isError ? "error" : "secondary"]}
       role="status"
     >
       {view.tools.text}

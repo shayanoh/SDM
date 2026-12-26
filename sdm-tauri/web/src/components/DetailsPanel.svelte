@@ -63,8 +63,8 @@
   {#if items.length === 0}
     <p class="hint">Select an item to view its details here</p>
   {:else if single}
-    {@const status = statusText(single)}
-    {@const total = single.totalBytes ?? 0}
+    {const status = $derived(statusText(single))}
+    {const total = $derived(single.totalBytes ?? 0)}
     <div class="grid">
       <div class="wide graph">
         <FlexSparkline samples={single.detailHistory ?? single.speedHistory} />

@@ -201,7 +201,7 @@
             type="button"
             role="tab"
             aria-selected={tab === id}
-            class:selected={tab === id}
+            class={{ selected: tab === id }}
             onclick={() => (tab = id)}
           >
             {label}

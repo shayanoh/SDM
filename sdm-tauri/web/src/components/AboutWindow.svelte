@@ -129,7 +129,7 @@
       {#each rows as row (row.name)}
         <div class="line">
           <span>{row.name}</span>
-          <span class="mono selectable" class:muted={row.missing}
+          <span class={["mono selectable", { muted: row.missing }]}
             >{row.value}</span
           >
         </div>

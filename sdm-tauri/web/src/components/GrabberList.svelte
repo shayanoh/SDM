@@ -109,9 +109,13 @@
       {#if line.kind === "header"}
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div
-          class="slot header"
-          class:odd={line.index % 2 === 1}
-          class:drop-target={dropTarget === line.key}
+          class={[
+            "slot header",
+            {
+              odd: line.index % 2 === 1,
+              "drop-target": dropTarget === line.key,
+            },
+          ]}
           style:top="{offsets[index]}px"
           style:height="{line.height}px"
           data-package-id={line.pkg.id}
@@ -148,12 +152,13 @@
           >
         </div>
       {:else}
-        {@const row = line.row}
+        {const row = $derived(line.row)}
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <div
-          class="slot row"
-          class:odd={line.index % 2 === 1}
-          class:selected={ui.selected.has(row.id)}
+          class={[
+            "slot row",
+            { odd: line.index % 2 === 1, selected: ui.selected.has(row.id) },
+          ]}
           style:top="{offsets[index]}px"
           style:height="{line.height}px"
           role="option"
