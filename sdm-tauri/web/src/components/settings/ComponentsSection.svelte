@@ -31,7 +31,7 @@
 <SettingsSection title="Components">
   <div class="line">
     <span>yt-dlp</span>
-    <span class:muted={!status?.ytDlpVersion}>
+    <span class={{ muted: !status?.ytDlpVersion }}>
       {status?.ytDlpVersion ?? "not installed"}
     </span>
   </div>
@@ -53,14 +53,14 @@
   {/if}
   <hr />
   <div class="line">
-    <span>ffmpeg</span><span class="muted"
-      >{toolText(status?.ffmpegVersion)}</span
-    >
+    <span>ffmpeg</span><span class="muted">
+      {toolText(status?.ffmpegVersion)}
+    </span>
   </div>
   <div class="line">
-    <span>ffprobe</span><span class="muted"
-      >{toolText(status?.ffmpegVersion)}</span
-    >
+    <span>ffprobe</span><span class="muted">
+      {toolText(status?.ffmpegVersion)}
+    </span>
   </div>
   <div class="line">
     <span>JS runtime</span>

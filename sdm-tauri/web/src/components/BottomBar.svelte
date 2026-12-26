@@ -59,9 +59,9 @@
       : formatSpeed(0)}
   </span>
   <span class="spacer"></span>
-  <span class="totals"
-    >{view.packages.length} packages, {items.length} items</span
-  >
+  <span class="totals">
+    {view.packages.length} packages, {items.length} items
+  </span>
 </div>
 
 <style>

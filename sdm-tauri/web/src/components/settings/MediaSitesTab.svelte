@@ -58,7 +58,7 @@
 </script>
 
 {#snippet checks(group: readonly (readonly [string, string])[])}
-  {@const on = flags(group as never)}
+  {const on = $derived(flags(group as never))}
   {#each group as [key, label], index (key)}
     <label class="check">
       <input

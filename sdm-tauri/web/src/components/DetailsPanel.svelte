@@ -63,14 +63,14 @@
   {#if items.length === 0}
     <p class="hint">Select an item to view its details here</p>
   {:else if single}
-    {@const status = statusText(single)}
-    {@const total = single.totalBytes ?? 0}
+    {const status = $derived(statusText(single))}
+    {const total = $derived(single.totalBytes ?? 0)}
     <div class="grid">
       <div class="wide graph">
         <FlexSparkline samples={single.detailHistory ?? single.speedHistory} />
-        <span class="caption mono speed"
-          >{formatSpeed(single.bytesPerSecond)}</span
-        >
+        <span class="caption mono speed">
+          {formatSpeed(single.bytesPerSecond)}
+        </span>
       </div>
       <div class="wide">
         <SegmentedBar completed={single.completed} total={single.totalBytes} />
@@ -85,17 +85,19 @@
         <button
           type="button"
           disabled={!canOpen(single)}
-          onclick={() => act(() => bridge.openItem(single.id))}>Open</button
+          onclick={() => act(() => bridge.openItem(single.id))}
         >
+          Open
+        </button>
       </div>
 
       {#if single.assembly === "mux"}
         <span>Assembly</span>
-        <span class="muted"
-          >{single.isAssembling
+        <span class="muted">
+          {single.isAssembling
             ? "Running ffmpeg…"
-            : "Video + audio, muxed with ffmpeg"}</span
-        >
+            : "Video + audio, muxed with ffmpeg"}
+        </span>
       {/if}
 
       <span>Destination Folder</span>
@@ -117,14 +119,15 @@
         <button
           type="button"
           onclick={() => act(() => navigator.clipboard.writeText(single.url))}
-          >Copy URL</button
         >
+          Copy URL
+        </button>
       </div>
 
       <span>Media Info</span>
-      <span class="muted selectable"
-        >{single.metadata ? single.metadata : "—"}</span
-      >
+      <span class="muted selectable">
+        {single.metadata ? single.metadata : "—"}
+      </span>
 
       <span>Progress</span>
       <span class="mono">
@@ -137,21 +140,17 @@
       <span>{single.activeSegments}/{single.configuredSegments}</span>
 
       <span>Can Resume?</span>
-      <span
-        >{single.isResumable === null
-          ? "-"
-          : single.isResumable
-            ? "Yes"
-            : "No"}</span
-      >
+      <span>
+        {single.isResumable === null ? "-" : single.isResumable ? "Yes" : "No"}
+      </span>
     </div>
   {:else if summary}
     <div class="grid">
       <div class="wide graph">
         <FlexSparkline samples={summary.speedHistory} />
-        <span class="caption mono speed"
-          >{formatSpeed(summary.bytesPerSecond)}</span
-        >
+        <span class="caption mono speed">
+          {formatSpeed(summary.bytesPerSecond)}
+        </span>
       </div>
       <div class="wide">
         <SegmentedBar
@@ -162,24 +161,24 @@
 
       <span>Item States</span>
       <div class="states">
-        {#if summary.states.completed > 0}<span class="online"
-            >{summary.states.completed} Completed</span
-          >{/if}
-        {#if summary.states.running > 0}<span class="accent"
-            >{summary.states.running} Running</span
-          >{/if}
-        {#if summary.states.retrying > 0}<span class="faulty"
-            >{summary.states.retrying} Retrying</span
-          >{/if}
-        {#if summary.states.queued > 0}<span class="muted"
-            >{summary.states.queued} Queued</span
-          >{/if}
-        {#if summary.states.stopped > 0}<span class="muted"
-            >{summary.states.stopped} Stopped</span
-          >{/if}
-        {#if summary.states.failed > 0}<span class="failed"
-            >{summary.states.failed} Failed</span
-          >{/if}
+        {#if summary.states.completed > 0}<span class="online">
+            {summary.states.completed} Completed
+          </span>{/if}
+        {#if summary.states.running > 0}<span class="accent">
+            {summary.states.running} Running
+          </span>{/if}
+        {#if summary.states.retrying > 0}<span class="faulty">
+            {summary.states.retrying} Retrying
+          </span>{/if}
+        {#if summary.states.queued > 0}<span class="muted">
+            {summary.states.queued} Queued
+          </span>{/if}
+        {#if summary.states.stopped > 0}<span class="muted">
+            {summary.states.stopped} Stopped
+          </span>{/if}
+        {#if summary.states.failed > 0}<span class="failed">
+            {summary.states.failed} Failed
+          </span>{/if}
       </div>
 
       {#if sharedFolder}

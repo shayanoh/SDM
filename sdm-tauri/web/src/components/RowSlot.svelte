@@ -50,10 +50,15 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <div
-  class="slot {row.kind}"
-  class:odd={row.index % 2 === 1}
-  class:selected
-  class:drop-target={ui.dragTargetId === row.id}
+  class={[
+    "slot",
+    row.kind,
+    {
+      odd: row.index % 2 === 1,
+      selected,
+      "drop-target": ui.dragTargetId === row.id,
+    },
+  ]}
   style:top="{top}px"
   style:height="{row.height}px"
   role="option"

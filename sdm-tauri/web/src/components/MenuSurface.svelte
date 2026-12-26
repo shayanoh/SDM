@@ -113,8 +113,7 @@
     {:else}
       <button
         type="button"
-        class="entry"
-        class:destructive={entry.destructive}
+        class={["entry", { destructive: entry.destructive }]}
         role="menuitem"
         aria-disabled={entry.disabled === true}
         onmouseenter={() => {
@@ -124,9 +123,9 @@
           if (!entry.disabled) choose(entry.id);
         }}
       >
-        <span class="icon"
-          >{#if entry.icon}<Icon name={entry.icon} size={14} />{/if}</span
-        >
+        <span class="icon">
+          {#if entry.icon}<Icon name={entry.icon} size={14} />{/if}
+        </span>
         <span class="label">{entry.label}</span>
       </button>
     {/if}

@@ -129,12 +129,13 @@
           aria-disabled={entry.disabled}
           onclick={() => choose(entry)}
         >
-          <span class="icon"
-            >{#if entry.icon}<Icon name={entry.icon} size={14} />{/if}</span
-          >
+          <span class="icon">
+            {#if entry.icon}<Icon name={entry.icon} size={14} />{/if}
+          </span>
           <span class="label">{entry.label}</span>
-          {#if entry.shortcut}<span class="shortcut">{entry.shortcut}</span
-            >{/if}
+          {#if entry.shortcut}<span class="shortcut">
+              {entry.shortcut}
+            </span>{/if}
         </button>
       {/if}
     {/each}

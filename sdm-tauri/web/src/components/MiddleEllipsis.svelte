@@ -11,9 +11,9 @@
   );
 </script>
 
-<span class="name" title={text}
-  ><span class="head">{head}</span><span class="tail">{tail}</span></span
->
+<span class="name" title={text}>
+  <span class="head">{head}</span><span class="tail">{tail}</span>
+</span>
 
 <style>
   .name {

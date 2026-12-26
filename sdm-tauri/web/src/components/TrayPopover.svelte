@@ -45,9 +45,9 @@
 <div class="panel" bind:clientHeight={height}>
   {#if status}
     <div class="head">
-      <span class="headline mono"
-        >{formatSpeed(status.bytesPerSecond ?? 0)}</span
-      >
+      <span class="headline mono">
+        {formatSpeed(status.bytesPerSecond ?? 0)}
+      </span>
       <span class="caption muted">{status.runningCount} active</span>
     </div>
     <BandwidthGraph
@@ -60,30 +60,33 @@
         <div class="row">
           <ProgressRing fraction={item.fraction ?? 0} />
           <span class="name caption">{item.name}</span>
-          <span class="caption mono"
-            >{formatSpeed(item.bytesPerSecond ?? 0)}</span
-          >
+          <span class="caption mono">
+            {formatSpeed(item.bytesPerSecond ?? 0)}
+          </span>
         </div>
       {/each}
     {/if}
     {#if waiting > 0}
       <hr />
       <div class="row">
-        <span class="caption"
-          >{waiting} {waiting === 1 ? "link" : "links"} waiting</span
-        >
+        <span class="caption">
+          {waiting}
+          {waiting === 1 ? "link" : "links"} waiting
+        </span>
         <span class="spacer"></span>
         <button
           class="small"
           onclick={() => guarded(() => bridge.showMain("linkgrabber"))}
-          >Review</button
         >
+          Review
+        </button>
       </div>
     {/if}
     <hr />
     <div class="actions">
-      <button onclick={() => guarded(() => bridge.pauseAll())}>Pause all</button
-      >
+      <button onclick={() => guarded(() => bridge.pauseAll())}>
+        Pause all
+      </button>
       <button onclick={() => guarded(() => bridge.openAbout())}>About</button>
       <button onclick={() => guarded(() => bridge.showMain())}>Open SDM</button>
       <button onclick={() => guarded(() => bridge.requestQuit())}>Quit</button>

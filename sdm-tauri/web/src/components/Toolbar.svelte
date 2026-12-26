@@ -38,8 +38,7 @@
     {#if entry.id !== "divider" && entry.icon}
       <button
         type="button"
-        class="tool"
-        class:active={entry.id === "info" && ui.panelVisible}
+        class={["tool", { active: entry.id === "info" && ui.panelVisible }]}
         aria-label={entry.label}
         title={entry.shortcut
           ? `${entry.label} (${entry.shortcut})`

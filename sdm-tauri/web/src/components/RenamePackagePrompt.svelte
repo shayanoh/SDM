@@ -37,9 +37,9 @@
     bind:value
   />
   <div class="buttons">
-    <button type="button" data-default disabled={!trimmed} onclick={rename}
-      >Rename</button
-    >
+    <button type="button" data-default disabled={!trimmed} onclick={rename}>
+      Rename
+    </button>
     <button type="button" onclick={onCancel}>Cancel</button>
   </div>
 </Modal>

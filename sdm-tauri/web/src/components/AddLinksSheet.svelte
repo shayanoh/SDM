@@ -42,9 +42,9 @@
     onkeydown={onKey}></textarea>
   <div class="buttons">
     <button type="button" onclick={onCancel}>Cancel</button>
-    <button type="button" data-default disabled={blank} onclick={add}
-      >Add</button
-    >
+    <button type="button" data-default disabled={blank} onclick={add}>
+      Add
+    </button>
   </div>
 </Modal>
 
