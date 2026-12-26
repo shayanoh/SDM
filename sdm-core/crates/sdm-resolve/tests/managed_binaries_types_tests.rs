@@ -48,7 +48,10 @@ fn channel_picks_the_right_repo() {
     );
     assert_eq!(
         YtDlpChannel::Stable.asset_url("2026.08.19").as_str(),
-        "https://github.com/yt-dlp/yt-dlp/releases/download/2026.08.19/yt-dlp_macos"
+        format!(
+            "https://github.com/yt-dlp/yt-dlp/releases/download/2026.08.19/{}",
+            sdm_resolve::yt_dlp_asset_name()
+        )
     );
     assert_eq!(
         YtDlpChannel::Stable.sums_url("2026.08.19").as_str(),

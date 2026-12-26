@@ -1,3 +1,6 @@
+// Looks for yt-dlp in the Unix install locations.
+#![cfg(unix)]
+
 use std::path::Path;
 use std::time::Duration;
 

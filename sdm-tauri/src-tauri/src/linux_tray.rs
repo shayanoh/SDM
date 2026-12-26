@@ -25,5 +25,5 @@ fn status_notifier_watcher_has_owner() -> zbus::Result<bool> {
         "NameHasOwner",
         &("org.kde.StatusNotifierWatcher",),
     )?;
-    Ok(reply.body().deserialize::<bool>()?)
+    reply.body().deserialize::<bool>()
 }

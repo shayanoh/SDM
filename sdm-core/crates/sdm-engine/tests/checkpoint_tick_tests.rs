@@ -2,15 +2,13 @@
 //! 9 tests); the ninth drives a `DownloadEngine` and moves to Task 16.
 mod support;
 
-use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::sync::Arc;
 
-use async_trait::async_trait;
 use sdm_core::AppTiming;
 use sdm_engine::{
-    DownloadError, DownloadTask, FakeOrigin, FakeOriginBehavior, HttpTransport, RangeRequest,
-    RangeResponse, ResumeSidecar, TransportError,
+    DownloadError, DownloadTask, FakeOrigin, FakeOriginBehavior, HttpTransport, ResumeSidecar,
+    TransportError,
 };
 use support::{make_scratch_directory, test_configuration, test_payload, test_source, within};
 use uuid::Uuid;
@@ -169,63 +167,74 @@ async fn checkpoint_tick_is_a_no_op_before_start() {
 
 // MARK: - Checkpoint durability and failure reporting
 
-/// Makes the download's folder read-only at the moment the *body* request is
-/// issued — i.e. after `prepare()` has already removed any stale sidecar and
-/// opened the `.incomplete` file, but before the first checkpoint.
-///
-/// The open descriptor keeps working (`pwrite` doesn't consult directory
-/// permissions), so bytes still land correctly at their absolute offsets; only
-/// creating the new `.sdmpart` file fails. That is the real-world shape of the
-/// bug — the download appears healthy while its resume state is silently
-/// being lost.
-struct FolderLockingOrigin {
-    inner: FakeOrigin,
-    folder: std::path::PathBuf,
-}
+/// Makes a folder read-only with Unix permissions, which Windows has no
+/// equivalent of.
+#[cfg(unix)]
+mod read_only_folder {
+    use super::*;
+    use async_trait::async_trait;
+    use sdm_engine::{RangeRequest, RangeResponse};
+    use std::os::unix::fs::PermissionsExt;
 
-#[async_trait]
-impl HttpTransport for FolderLockingOrigin {
-    async fn fetch(&self, request: RangeRequest) -> Result<RangeResponse, TransportError> {
-        let range = request.range;
-        let response = self.inner.fetch(request).await?;
-        if range.is_some_and(|range| range.length() > 1) {
-            let _ = std::fs::set_permissions(&self.folder, std::fs::Permissions::from_mode(0o500));
+    /// Makes the download's folder read-only at the moment the *body* request is
+    /// issued — i.e. after `prepare()` has already removed any stale sidecar and
+    /// opened the `.incomplete` file, but before the first checkpoint.
+    ///
+    /// The open descriptor keeps working (`pwrite` doesn't consult directory
+    /// permissions), so bytes still land correctly at their absolute offsets; only
+    /// creating the new `.sdmpart` file fails. That is the real-world shape of the
+    /// bug — the download appears healthy while its resume state is silently
+    /// being lost.
+    struct FolderLockingOrigin {
+        inner: FakeOrigin,
+        folder: std::path::PathBuf,
+    }
+
+    #[async_trait]
+    impl HttpTransport for FolderLockingOrigin {
+        async fn fetch(&self, request: RangeRequest) -> Result<RangeResponse, TransportError> {
+            let range = request.range;
+            let response = self.inner.fetch(request).await?;
+            if range.is_some_and(|range| range.length() > 1) {
+                let _ =
+                    std::fs::set_permissions(&self.folder, std::fs::Permissions::from_mode(0o500));
+            }
+            Ok(response)
         }
-        Ok(response)
     }
-}
 
-/// Restores write permission on drop so the scratch directory can be removed.
-struct Unlock(std::path::PathBuf);
+    /// Restores write permission on drop so the scratch directory can be removed.
+    struct Unlock(std::path::PathBuf);
 
-impl Drop for Unlock {
-    fn drop(&mut self) {
-        let _ = std::fs::set_permissions(&self.0, std::fs::Permissions::from_mode(0o755));
+    impl Drop for Unlock {
+        fn drop(&mut self) {
+            let _ = std::fs::set_permissions(&self.0, std::fs::Permissions::from_mode(0o755));
+        }
     }
-}
 
-/// A sidecar that cannot be written means a crash loses every byte of
-/// progress with nothing anywhere saying so. `checkpoint()` must record the
-/// failure rather than swallow it.
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn a_failing_checkpoint_is_recorded_rather_than_swallowed() {
-    let dir = make_scratch_directory();
-    let _unlock = Unlock(dir.path().to_path_buf());
-    let destination = dir.path().join("out.bin");
+    /// A sidecar that cannot be written means a crash loses every byte of
+    /// progress with nothing anywhere saying so. `checkpoint()` must record the
+    /// failure rather than swallow it.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn a_failing_checkpoint_is_recorded_rather_than_swallowed() {
+        let dir = make_scratch_directory();
+        let _unlock = Unlock(dir.path().to_path_buf());
+        let destination = dir.path().join("out.bin");
 
-    let origin = FolderLockingOrigin {
-        inner: dropping_origin(4000, 300, false),
-        folder: dir.path().to_path_buf(),
-    };
-    let task = new_task(&destination, Arc::new(origin));
-    assert_eq!(within(task.start()).await.unwrap_err(), DROPPED);
+        let origin = FolderLockingOrigin {
+            inner: dropping_origin(4000, 300, false),
+            folder: dir.path().to_path_buf(),
+        };
+        let task = new_task(&destination, Arc::new(origin));
+        assert_eq!(within(task.start()).await.unwrap_err(), DROPPED);
 
-    let reason = task.last_checkpoint_failure().expect("a recorded failure");
-    assert!(reason.contains("out.bin"), "{reason}");
-    assert!(task.checkpoint_failure_count() > 0);
-    // The bytes themselves were unaffected — only the resume state was lost.
-    assert_eq!(task.completed_ranges().total_bytes(), 300);
-    assert!(!ResumeSidecar::path_for(&destination).exists());
+        let reason = task.last_checkpoint_failure().expect("a recorded failure");
+        assert!(reason.contains("out.bin"), "{reason}");
+        assert!(task.checkpoint_failure_count() > 0);
+        // The bytes themselves were unaffected — only the resume state was lost.
+        assert_eq!(task.completed_ranges().total_bytes(), 300);
+        assert!(!ResumeSidecar::path_for(&destination).exists());
+    }
 }
 
 /// The healthy path must leave no residue: a checkpoint that succeeds clears

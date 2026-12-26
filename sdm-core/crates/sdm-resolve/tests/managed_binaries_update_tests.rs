@@ -1,6 +1,5 @@
 mod support;
 
-use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -8,7 +7,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use sdm_resolve::testing::{FakeBinaryFetcher, FakeProcessRunner};
 use sdm_resolve::{
     BinariesChangedFuture, BinaryFetchError, CheckOutcome, CheckReason, ManagedBinaries,
-    YtDlpChannel,
+    YtDlpChannel, yt_dlp_asset_name,
 };
 use support::sha256_hex;
 
@@ -22,7 +21,7 @@ fn primed_fetcher(tag: &str, binary: &[u8]) -> Arc<FakeBinaryFetcher> {
     );
     f.set_response(Ok(binary.to_vec()), &ch.asset_url(tag));
     f.set_response(
-        Ok(format!("{}  yt-dlp_macos\n", sha256_hex(binary)).into_bytes()),
+        Ok(format!("{}  {}\n", sha256_hex(binary), yt_dlp_asset_name()).into_bytes()),
         &ch.sums_url(tag),
     );
     f
@@ -39,7 +38,19 @@ fn make_managed(bin: &Path, fetcher: &Arc<FakeBinaryFetcher>) -> ManagedBinaries
     .with_platform_tools(Vec::new())
 }
 
+/// The installed yt-dlp's file name on this platform.
+fn installed_name() -> String {
+    format!("yt-dlp{}", std::env::consts::EXE_SUFFIX)
+}
+
+#[cfg(windows)]
 fn is_executable(path: &Path) -> bool {
+    path.is_file()
+}
+
+#[cfg(unix)]
+fn is_executable(path: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
     path.metadata()
         .map(|m| m.permissions().mode() & 0o111 != 0)
         .unwrap_or(false)
@@ -63,7 +74,7 @@ async fn fresh_install_downloads_yt_dlp() {
     let outcome = mb.check_now(CheckReason::Launch).await;
 
     assert_eq!(outcome, CheckOutcome::Updated("2026.08.19".into()));
-    let installed = bin.join("yt-dlp");
+    let installed = bin.join(installed_name());
     assert!(is_executable(&installed));
     assert_eq!(std::fs::read(&installed).unwrap(), payload);
     assert_eq!(
@@ -98,7 +109,10 @@ async fn newer_remote_replaces_binary() {
     let mb2 = make_managed(&bin, &primed_fetcher("2026.09.01", b"new"));
     let outcome = mb2.check_now(CheckReason::Timer).await;
     assert_eq!(outcome, CheckOutcome::Updated("2026.09.01".into()));
-    assert_eq!(std::fs::read(bin.join("yt-dlp")).unwrap(), b"new".to_vec());
+    assert_eq!(
+        std::fs::read(bin.join(installed_name())).unwrap(),
+        b"new".to_vec()
+    );
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -121,9 +135,13 @@ async fn checksum_mismatch_aborts() {
     let tmp = tempfile::tempdir().unwrap();
     let bin = tmp.path().join("bin");
     std::fs::create_dir_all(&bin).unwrap();
-    let sentinel = bin.join("yt-dlp");
+    let sentinel = bin.join(installed_name());
     std::fs::write(&sentinel, b"SENTINEL").unwrap();
-    std::fs::set_permissions(&sentinel, std::fs::Permissions::from_mode(0o755)).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&sentinel, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
 
     let f = Arc::new(FakeBinaryFetcher::new());
     let ch = YtDlpChannel::Stable;
@@ -133,7 +151,7 @@ async fn checksum_mismatch_aborts() {
     );
     f.set_response(Ok(b"corrupt".to_vec()), &ch.asset_url("2026.09.01"));
     f.set_response(
-        Ok(b"deadbeef  yt-dlp_macos\n".to_vec()),
+        Ok(format!("deadbeef  {}\n", yt_dlp_asset_name()).into_bytes()),
         &ch.sums_url("2026.09.01"),
     );
 

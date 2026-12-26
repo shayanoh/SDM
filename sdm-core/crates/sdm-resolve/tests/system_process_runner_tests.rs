@@ -1,3 +1,6 @@
+// Drives /bin/sh, /bin/sleep and Unix PATH rules.
+#![cfg(unix)]
+
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};

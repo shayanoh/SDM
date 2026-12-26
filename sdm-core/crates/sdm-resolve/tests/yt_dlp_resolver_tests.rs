@@ -12,7 +12,10 @@ fn make_locator(has_yt_dlp: bool) -> Arc<BinaryLocator> {
     Arc::new(
         BinaryLocator::new()
             .with_search_paths(vec!["/bin".into()])
-            .with_is_executable(move |p| has_yt_dlp && p.to_str() == Some("/bin/yt-dlp")),
+            .with_is_executable(move |p| {
+                let file = format!("yt-dlp{}", std::env::consts::EXE_SUFFIX);
+                has_yt_dlp && p == std::path::Path::new("/bin").join(file)
+            }),
     )
 }
 

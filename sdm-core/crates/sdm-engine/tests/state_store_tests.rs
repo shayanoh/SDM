@@ -1,4 +1,3 @@
-use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
 use sdm_core::{
@@ -126,8 +125,10 @@ async fn in_memory_store_round_trips() {
 // `flush()` only clears `pending` once the write has actually succeeded; on
 // any failure the save stays queued so the *next* `flush()` call retries it.
 
+#[cfg(unix)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn flush_preserves_pending_state_when_the_write_fails() {
+    use std::os::unix::fs::PermissionsExt;
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("state.json");
 

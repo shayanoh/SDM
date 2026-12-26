@@ -125,10 +125,9 @@ fn is_executable_file(path: &std::path::Path) -> bool {
         use std::os::unix::fs::PermissionsExt;
         metadata.permissions().mode() & 0o111 != 0
     }
+    // Windows has no exec bit: any file counts.
     #[cfg(not(unix))]
-    {
-        true
-    }
+    true
 }
 
 /// The tokens every yt-dlp invocation carries: the managed `qjs` as its JS

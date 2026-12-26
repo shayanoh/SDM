@@ -2,20 +2,28 @@ mod support;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+#[cfg(unix)]
 use std::time::Duration;
 
 use sdm_core::MediaContainer;
 use sdm_engine::{FfmpegMuxer, MuxError, Muxer};
+use sdm_resolve::BinaryLocator;
+#[cfg(unix)]
+use sdm_resolve::SystemProcessRunner;
 use sdm_resolve::testing::{FakeProcessRunner, fail};
-use sdm_resolve::{BinaryLocator, SystemProcessRunner};
-use support::{make_scratch_directory, within};
+#[cfg(unix)]
+use support::make_scratch_directory;
+use support::within;
 use tokio_util::sync::CancellationToken;
 
 fn locator(has_ffmpeg: bool) -> Arc<BinaryLocator> {
     Arc::new(
         BinaryLocator::new()
             .with_search_paths(vec![PathBuf::from("/bin")])
-            .with_is_executable(move |path| has_ffmpeg && path == Path::new("/bin/ffmpeg")),
+            .with_is_executable(move |path| {
+                let file = format!("ffmpeg{}", std::env::consts::EXE_SUFFIX);
+                has_ffmpeg && path == Path::new("/bin").join(file)
+            }),
     )
 }
 
@@ -108,6 +116,7 @@ async fn mux_succeeds_on_zero_exit() {
 /// Swift gates this on `ffmpeg` existing at `/usr/local/bin` or
 /// `/opt/homebrew/bin` (`.enabled(if: ffmpegOnDisk)`); so does this one,
 /// returning early with a note when neither exists.
+#[cfg(unix)]
 fn ffmpeg_on_disk() -> bool {
     use std::os::unix::fs::PermissionsExt;
     ["/usr/local/bin/ffmpeg", "/opt/homebrew/bin/ffmpeg"]
@@ -118,6 +127,7 @@ fn ffmpeg_on_disk() -> bool {
         })
 }
 
+#[cfg(unix)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn real_ffmpeg_muxes_two_tiny_streams() {
     if !ffmpeg_on_disk() {

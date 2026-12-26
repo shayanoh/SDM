@@ -3,7 +3,9 @@ mod support;
 use std::sync::Arc;
 
 use sdm_resolve::testing::{FakeBinaryFetcher, FakeProcessRunner};
-use sdm_resolve::{BinaryFetchError, CheckReason, ManagedBinaries, YtDlpChannel};
+use sdm_resolve::{
+    BinaryFetchError, CheckReason, ManagedBinaries, YtDlpChannel, yt_dlp_asset_name,
+};
 use support::sha256_hex;
 
 async fn tick(mb: &ManagedBinaries, n: i64) {
@@ -36,7 +38,7 @@ async fn no_check_before_present_interval() {
     );
     fetcher.set_response(Ok(payload.clone()), &ch.asset_url("2026.08.19"));
     fetcher.set_response(
-        Ok(format!("{}  yt-dlp_macos\n", sha256_hex(&payload)).into_bytes()),
+        Ok(format!("{}  {}\n", sha256_hex(&payload), yt_dlp_asset_name()).into_bytes()),
         &ch.sums_url("2026.08.19"),
     );
 

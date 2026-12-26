@@ -1,5 +1,8 @@
 //! The ninth test of Swift's `CheckpointTickTests.swift`, the one that drives
 //! a `DownloadEngine` (the other eight are in `checkpoint_tick_tests.rs`).
+// Makes a folder read-only with Unix permissions.
+#![cfg(unix)]
+
 mod support;
 
 use std::os::unix::fs::PermissionsExt;
