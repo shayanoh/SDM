@@ -88,7 +88,7 @@ scripts/version.py 1.2.3      # set it everywhere (workspace, path dependencies,
 
 ## Testing
 
-`./test.sh` runs everything: the Rust workspace tests, the Tauri crate's tests, the Svelte tests, the extension's tests, the version script's tests, and the Windows and Linux compile checks.
+`./test.sh` runs everything: the Rust workspace tests, the Tauri crate's tests, the Svelte tests, the extension's tests, the version script's tests, and the Windows and Linux compile checks. The Playwright tests need `pnpm exec playwright install chromium` once (or `PW_CHANNEL=chrome` to use the installed Chrome). CI (`.github/workflows/ci.yml`) runs the tests and clippy natively on Linux, macOS and Windows on every push to `main` and every pull request.
 
 To run the parts separately:
 
@@ -96,7 +96,8 @@ To run the parts separately:
 cd sdm-core && cargo test --workspace --exclude sdm-tauri   # Rust core
 cd sdm-core && cargo test -p sdm-tauri                      # the Tauri shell
 (cd sdm-tauri/web && pnpm test)                             # Svelte
-node --test SDMChromeExtension/cookies.test.js SDMChromeExtension/downloads.test.js              # extension
+(cd sdm-tauri/web && pnpm exec playwright test)             # UI end to end (mock bridge)
+node --test SDMChromeExtension/*.test.js                    # extension
 python3 -m unittest scripts/test_version.py scripts/test_bundle_resources.py   # version script, bundle contents
 ```
 

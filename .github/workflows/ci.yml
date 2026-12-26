@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web, extension, scripts, formatting
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: sdm-tauri/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: sdm-tauri/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: sdm-tauri
+      - run: ./format.sh --check
+      - run: pnpm check
+        working-directory: sdm-tauri/web
+      - run: pnpm test
+        working-directory: sdm-tauri/web
+      - run: pnpm build
+        working-directory: sdm-tauri/web
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: sdm-tauri/web
+      - run: pnpm exec playwright test
+        working-directory: sdm-tauri/web
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-results
+          path: sdm-tauri/web/test-results
+      - run: node --test SDMChromeExtension/*.test.js
+      - run: python3 -m unittest scripts/test_version.py scripts/test_bundle_resources.py
+
+  rust:
+    name: Rust (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      # Fixtures are compared byte for byte, so Windows must not rewrite line endings.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      # The same packages as sdm-tauri/docker/linux-build.Dockerfile.
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev \
+            libssl-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev \
+            libxdo-dev patchelf
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: sdm-tauri/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: sdm-tauri/pnpm-lock.yaml
+      # The Tauri crate embeds web/dist at compile time.
+      - run: pnpm install --frozen-lockfile
+        working-directory: sdm-tauri
+      - run: pnpm build
+        working-directory: sdm-tauri/web
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: sdm-core
+      - run: cargo test --workspace --no-fail-fast
+        working-directory: sdm-core
+      # The test run regenerates the TypeScript bindings; they must be committed.
+      - run: git diff --exit-code sdm-tauri/web/src/bindings.ts
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+        working-directory: sdm-core

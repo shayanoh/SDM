@@ -47,7 +47,7 @@ Everything else falls out of this: changing the segment count mid-flight, resumi
 
 ## Testing
 
-Rust: `cargo test` in `sdm-core/` (per crate, or `--workspace --exclude sdm-tauri`; the whole workspace is slow). Frontend: `pnpm test` (vitest) and `pnpm check` (the real type check), run inside `sdm-tauri/web/` (pnpm only switches to the project's pinned version from inside the project). Extension: `node --test SDMChromeExtension/cookies.test.js SDMChromeExtension/downloads.test.js`. Version script and bundle contents: `python3 -m unittest scripts/test_version.py scripts/test_bundle_resources.py`. `./test.sh` runs all of it plus the Windows and Linux compile checks.
+Rust: `cargo test` in `sdm-core/` (per crate, or `--workspace --exclude sdm-tauri`; the whole workspace is slow). Frontend: `pnpm test` (vitest) and `pnpm check` (the real type check), run inside `sdm-tauri/web/` (pnpm only switches to the project's pinned version from inside the project). UI end to end: `pnpm exec playwright test` in `sdm-tauri/web/`. Extension: `node --test SDMChromeExtension/*.test.js`. Version script and bundle contents: `python3 -m unittest scripts/test_version.py scripts/test_bundle_resources.py`. `./test.sh` runs all of it plus the Windows and Linux compile checks. CI (`.github/workflows/ci.yml`) runs the tests and clippy natively on Linux, macOS and Windows.
 
 The engine takes `HTTPTransport` as an injected trait — tests run against `FakeOrigin`, an in-process fake server programmable to misbehave (ignores `Range`, lies about `Content-Length`, drops or truncates the body, changes its `ETag`). **No test may touch the network or sleep on a real clock.**
 
