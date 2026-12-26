@@ -38,9 +38,9 @@
     bind:value={name}
   />
   <div class="buttons">
-    <button type="button" data-default disabled={!trimmed} onclick={confirm}
-      >Move to New Package</button
-    >
+    <button type="button" data-default disabled={!trimmed} onclick={confirm}>
+      Move to New Package
+    </button>
     <button type="button" onclick={cancel}>Cancel</button>
   </div>
 </Modal>

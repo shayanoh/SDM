@@ -84,10 +84,12 @@
         {#if row.kind === "package"}
           {const pkg = $derived(store.packages.get(row.id))}
           {#if pkg}
-            {const sums = $derived(completedAggregate(
-              itemIdsByPackage.get(row.id) ?? [],
-              store.items,
-            ))}
+            {const sums = $derived(
+              completedAggregate(
+                itemIdsByPackage.get(row.id) ?? [],
+                store.items,
+              ),
+            )}
             <PackageHeader
               {pkg}
               {tab}

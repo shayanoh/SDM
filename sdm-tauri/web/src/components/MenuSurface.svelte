@@ -123,9 +123,9 @@
           if (!entry.disabled) choose(entry.id);
         }}
       >
-        <span class="icon"
-          >{#if entry.icon}<Icon name={entry.icon} size={14} />{/if}</span
-        >
+        <span class="icon">
+          {#if entry.icon}<Icon name={entry.icon} size={14} />{/if}
+        </span>
         <span class="label">{entry.label}</span>
       </button>
     {/if}

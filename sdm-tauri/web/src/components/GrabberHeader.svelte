@@ -36,9 +36,9 @@
   <progress max="1" value={fraction} aria-label="Links checked" class="progress"
   ></progress>
   <div class="line">
-    <span class="caption secondary"
-      >{view.checkedCount} / {view.totalCount} checked</span
-    >
+    <span class="caption secondary">
+      {view.checkedCount} / {view.totalCount} checked
+    </span>
     <span class="spacer"></span>
     {#each pills as pill (pill.label)}
       <span class="pill caption {pill.role}">{pill.label} {pill.count}</span>
@@ -47,32 +47,40 @@
       type="button"
       class="small"
       disabled={empty}
-      onclick={() => onAddAll(false)}>Add all to downloads</button
+      onclick={() => onAddAll(false)}
     >
+      Add all to downloads
+    </button>
     <button
       type="button"
       class="small"
       disabled={empty}
-      onclick={() => onAddAll(true)}>Add all and start</button
+      onclick={() => onAddAll(true)}
     >
+      Add all and start
+    </button>
     {#if view.summary.isChecking}
-      <button type="button" class="small destructive" onclick={onCancel}
-        >Cancel Checks</button
-      >
+      <button type="button" class="small destructive" onclick={onCancel}>
+        Cancel Checks
+      </button>
     {:else}
       <button
         type="button"
         class="small"
         disabled={view.summary.recheckable === 0}
-        onclick={onRecheckAll}>Recheck All</button
+        onclick={onRecheckAll}
       >
+        Recheck All
+      </button>
     {/if}
     <button
       type="button"
       class="small destructive"
       disabled={empty}
-      onclick={onClear}>Clear</button
+      onclick={onClear}
     >
+      Clear
+    </button>
   </div>
   {#if view.heldBack !== null}
     <div class="caption faulty-text">{heldBackText(view.heldBack)}</div>

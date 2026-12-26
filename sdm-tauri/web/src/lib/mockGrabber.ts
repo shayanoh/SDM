@@ -52,7 +52,11 @@ const newId = () => crypto.randomUUID();
 const isMedia = (url: string): boolean => {
   try {
     const host = new URL(url).hostname;
-    return host === "youtu.be" || host === "youtube.com" || host.endsWith(".youtube.com");
+    return (
+      host === "youtu.be" ||
+      host === "youtube.com" ||
+      host.endsWith(".youtube.com")
+    );
   } catch {
     return false;
   }

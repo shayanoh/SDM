@@ -53,14 +53,14 @@
   {/if}
   <hr />
   <div class="line">
-    <span>ffmpeg</span><span class="muted"
-      >{toolText(status?.ffmpegVersion)}</span
-    >
+    <span>ffmpeg</span><span class="muted">
+      {toolText(status?.ffmpegVersion)}
+    </span>
   </div>
   <div class="line">
-    <span>ffprobe</span><span class="muted"
-      >{toolText(status?.ffmpegVersion)}</span
-    >
+    <span>ffprobe</span><span class="muted">
+      {toolText(status?.ffmpegVersion)}
+    </span>
   </div>
   <div class="line">
     <span>JS runtime</span>

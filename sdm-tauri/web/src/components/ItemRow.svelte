@@ -28,7 +28,10 @@
   );
 </script>
 
-<div class={["item", { disabled: !item.isEnabled }]} data-state={item.state.kind}>
+<div
+  class={["item", { disabled: !item.isEnabled }]}
+  data-state={item.state.kind}
+>
   <div class="icon">
     <StateIcon
       state={item.state}
@@ -55,9 +58,9 @@
         </span>
       {/if}
       <span class="spacer"></span>
-      <span class="caption mono muted"
-        >{item.activeSegments}/{item.configuredSegments} seg</span
-      >
+      <span class="caption mono muted">
+        {item.activeSegments}/{item.configuredSegments} seg
+      </span>
       <span class="caption mono">{formatSpeed(item.bytesPerSecond)}</span>
       <Sparkline samples={item.speedHistory} width={48} height={16} />
     </div>

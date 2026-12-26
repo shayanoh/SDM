@@ -135,21 +135,24 @@
             type="button"
             class="small"
             onclick={() => onAddPackage(line.pkg.id, false)}
-            >Add to downloads</button
           >
+            Add to downloads
+          </button>
           <button
             type="button"
             class="small"
             onclick={() => onAddPackage(line.pkg.id, true)}
-            >Add and start</button
           >
+            Add and start
+          </button>
           <button
             type="button"
             class="trash"
             aria-label="Remove package {line.pkg.name}"
             onclick={() => onRemovePackage(line.pkg.id)}
-            ><Icon name="trash-2" size={14} /></button
           >
+            <Icon name="trash-2" size={14} />
+          </button>
         </div>
       {:else}
         {const row = $derived(line.row)}

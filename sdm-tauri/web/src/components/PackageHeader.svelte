@@ -52,16 +52,16 @@
   <div class="text">
     <div class="name title3" dir="auto">{pkg.name}</div>
     <div class="figures">
-      <span class="caption mono muted"
-        >{formatBytes(completedBytes)} / {formatBytes(totalBytes)}</span
-      >
+      <span class="caption mono muted">
+        {formatBytes(completedBytes)} / {formatBytes(totalBytes)}
+      </span>
       {#if eta}<span>ETA: {eta}</span>{/if}
     </div>
   </div>
   <span class="spacer"></span>
-  <span class="speed mono"
-    >{live ? formatSpeed(pkg.bytesPerSecond) : formatSpeed(0)}</span
-  >
+  <span class="speed mono">
+    {live ? formatSpeed(pkg.bytesPerSecond) : formatSpeed(0)}
+  </span>
   <Sparkline samples={live ? pkg.speedHistory : []} width={60} height={20} />
 </div>
 

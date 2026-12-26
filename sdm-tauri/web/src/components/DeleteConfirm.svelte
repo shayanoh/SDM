@@ -39,9 +39,9 @@
 
 <Modal onCancel={cancel}>
   <div class="head">
-    <span class="trash"
-      ><Icon name="trash-2" size={34} strokeWidth={1.6} /></span
-    >
+    <span class="trash">
+      <Icon name="trash-2" size={34} strokeWidth={1.6} />
+    </span>
     <div>
       <h2 id="modal-title">{info.title}</h2>
       {#if count === 0}

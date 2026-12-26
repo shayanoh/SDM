@@ -29,8 +29,10 @@
       onclick={(event) => {
         event.stopPropagation();
         onRemove(row.id);
-      }}><Icon name="trash-2" size={14} /></button
+      }}
     >
+      <Icon name="trash-2" size={14} />
+    </button>
   {/if}
 </div>
 

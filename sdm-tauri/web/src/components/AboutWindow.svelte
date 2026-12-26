@@ -129,9 +129,9 @@
       {#each rows as row (row.name)}
         <div class="line">
           <span>{row.name}</span>
-          <span class={["mono selectable", { muted: row.missing }]}
-            >{row.value}</span
-          >
+          <span class={["mono selectable", { muted: row.missing }]}>
+            {row.value}
+          </span>
         </div>
       {/each}
     </section>

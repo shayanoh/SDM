@@ -50,8 +50,9 @@
   aria-haspopup="menu"
   onclick={open}
   onpointerdown={(event) => event.stopPropagation()}
-  >{label} <span class="chevron">⌄</span></button
 >
+  {label} <span class="chevron">⌄</span>
+</button>
 
 {#if anchor}
   <MenuSurface
