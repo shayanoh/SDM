@@ -208,8 +208,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
     let mut tracker = IconTracker::new();
     tracker.needs_redraw(false, 0.0, ICON_SIZE);
     let builder = TrayIconBuilder::with_id(TRAY_ID)
-        .icon(image)
-        .icon_as_template(cfg!(target_os = "macos"))
+        .icon_templated(image)
         .tooltip("Shayan's Download Manager");
     // Windows and macOS: a click opens the popover. (Linux emits no click
     // events; it has the menu below.)
@@ -294,11 +293,10 @@ pub fn refresh(app: &AppHandle, status: &TrayStatus) {
         status.overall_fraction,
         state.tint,
     );
-    if let Err(error) = tray.set_icon(Some(Image::new_owned(rgba, ICON_SIZE, ICON_SIZE))) {
+    let image = Image::new_owned(rgba, ICON_SIZE, ICON_SIZE);
+    if let Err(error) = tray.set_icon_templated(Some(image)) {
         tracing::warn!("could not redraw the tray icon: {error}");
     }
-    #[cfg(target_os = "macos")]
-    let _ = tray.set_icon_as_template(true);
 }
 
 #[cfg(test)]
