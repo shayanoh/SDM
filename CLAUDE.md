@@ -62,6 +62,7 @@ The two properties that must never regress:
 
 - Format Rust with `cargo fmt`, TypeScript and Svelte with `prettier` (`./format.sh`); `./lint.sh` runs clippy and the Svelte check.
 - Add packages with the package manager (`cargo add`, `pnpm add`), never by hand-editing manifests or lockfiles. Versions only through `scripts/version.py`.
+- A user-visible change adds a line under `[Unreleased]` in `CHANGELOG.md` (Added, Changed, Fixed, Removed). Releases are tags `v<version>`, built by `.github/workflows/release.yml`; see README.
 - The extension's version lives in two places that must change together: `manifest.json` and `SDMChromeExtension/version.js` (`EXTENSION_VERSION`, what the extension reports; the manifest's version is already the new one while Chrome still runs the old script). `version.test.js` fails when they differ.
 - A change to the Chrome extension that is incompatible with older copies gets a major version bump in its `manifest.json` (2.0.0 was the cookie sync); the app's launch prompt compares it with the version the extension reports.
 - `ffmpeg`/`ffprobe`/`qjs` are downloaded at run time on every platform and never bundled (`platform_tools.rs`); a Chrome extension file that is not listed in `bundle.resources` of `tauri.conf.json` is not shipped (`scripts/test_bundle_resources.py` checks).

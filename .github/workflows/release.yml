@@ -1,0 +1,141 @@
+name: Release
+
+# A `v<version>` tag builds every package and publishes a GitHub release with
+# the CHANGELOG.md section of that version as its notes. Run by hand
+# (workflow_dispatch) it only builds, so the packaging can be checked first.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  check:
+    name: Version and release notes
+    runs-on: ubuntu-22.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        run: |
+          version="$(python3 scripts/version.py --short)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      # Fail in seconds, not after three long builds.
+      - if: github.ref_type == 'tag'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match version $VERSION (scripts/version.py)"
+            exit 1
+          fi
+          python3 scripts/release_notes.py "$VERSION" > notes.md
+      - if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: notes
+          path: notes.md
+
+  build:
+    name: Build (${{ matrix.name }})
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos
+            os: macos-latest
+            args: --target universal-apple-darwin --bundles dmg
+            files: sdm-core/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          - name: linux
+            # The oldest supported Ubuntu keeps the glibc requirement low.
+            os: ubuntu-22.04
+            args: --bundles deb,rpm,appimage
+            files: |
+              sdm-core/target/release/bundle/deb/*.deb
+              sdm-core/target/release/bundle/rpm/*.rpm
+              sdm-core/target/release/bundle/appimage/*.AppImage
+          - name: windows
+            os: windows-latest
+            args: --bundles nsis
+            files: sdm-core/target/release/bundle/nsis/*-setup.exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      # The same packages as sdm-tauri/docker/linux-build.Dockerfile.
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev \
+            libssl-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev \
+            libxdo-dev patchelf file xdg-utils
+      - if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: sdm-tauri/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: sdm-tauri/pnpm-lock.yaml
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: sdm-core
+          key: release
+      - run: pnpm install --frozen-lockfile
+        working-directory: sdm-tauri
+      - run: pnpm tauri build ${{ matrix.args }}
+        working-directory: sdm-tauri
+        env:
+          # The AppImage tools are AppImages themselves; runners have no FUSE.
+          APPIMAGE_EXTRACT_AND_RUN: 1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ matrix.name }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    needs: [check, build]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: packages
+      - uses: actions/download-artifact@v8
+        with:
+          name: notes
+      # Exactly one of each package, each named with the version.
+      - env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          ls -lR packages
+          for ext in dmg deb rpm AppImage exe; do
+            found="$(find packages -type f -name "*$VERSION*.$ext" | wc -l)"
+            if [ "$found" -ne 1 ]; then
+              echo "::error::expected one .$ext with version $VERSION, found $found"
+              exit 1
+            fi
+          done
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          find packages -type f -print0 | xargs -0 gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "SDM $VERSION" --notes-file notes.md

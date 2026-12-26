@@ -79,6 +79,15 @@ scripts/build-tauri.sh mac --publish-only      # copy an existing build without 
 
 The macOS app is signed ad-hoc (no Developer ID), so other Macs show the unidentified-developer prompt. `Releases/` is not in git; if `Releases/<version>/<os>` already exists the script warns and copies nothing.
 
+### Releases
+
+Pushing a tag `v<version>` runs `.github/workflows/release.yml`, which builds the universal macOS DMG, the Windows installer and the Linux deb, rpm and AppImage, and publishes them as a GitHub release. Its notes are that version's section of [CHANGELOG.md](CHANGELOG.md). Running the workflow by hand builds the packages without publishing.
+
+```bash
+scripts/version.py 1.2.3   # then date the CHANGELOG.md section, commit, push
+git tag v1.2.3 && git push origin v1.2.3
+```
+
 Versioning is one number for every crate and every package:
 
 ```

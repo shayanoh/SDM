@@ -47,7 +47,7 @@ jobs:
           name: playwright-results
           path: sdm-tauri/web/test-results
       - run: node --test SDMChromeExtension/*.test.js
-      - run: python3 -m unittest scripts/test_version.py scripts/test_bundle_resources.py
+      - run: python3 -m unittest scripts/test_version.py scripts/test_bundle_resources.py scripts/test_release_notes.py
 
   rust:
     name: Rust (${{ matrix.os }})
