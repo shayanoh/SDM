@@ -46,6 +46,8 @@ pub fn safe_path_component(name: &str) -> String {
 mod tests {
     use super::*;
 
+    // Windows applies its own naming rules, tested in `filename_rules`.
+    #[cfg(not(windows))]
     #[test]
     fn ordinary_names_are_unchanged() {
         let long = format!("{}.bin", "a".repeat(200));
@@ -67,6 +69,8 @@ mod tests {
         }
     }
 
+    // Windows applies its own naming rules, tested in `filename_rules`.
+    #[cfg(not(windows))]
     #[test]
     fn separators_dots_and_nul_are_reduced() {
         let table = [

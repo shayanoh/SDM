@@ -8,8 +8,10 @@ use std::time::Duration;
 
 use tokio_util::sync::CancellationToken;
 
+use sdm_resolve::ProcessRunner;
+#[cfg(unix)]
+use sdm_resolve::SystemProcessRunner;
 use sdm_resolve::testing::{FakeProcessRunner, fail, ok, ok_with_stderr};
-use sdm_resolve::{ProcessRunner, SystemProcessRunner};
 
 #[tokio::test]
 async fn default_run_streaming_replays_stdout_then_stderr_lines() {
@@ -66,6 +68,7 @@ async fn fake_records_calls_and_first_match_wins() {
 
 /// Matches `Process.terminationStatus`, which reports the signal number for
 /// an uncaught signal.
+#[cfg(unix)]
 #[tokio::test]
 async fn signalled_child_reports_the_signal_number() {
     let out = SystemProcessRunner::new()

@@ -13,6 +13,11 @@ use sdm_resolve::{
 use support::sha256_hex;
 use url::Url;
 
+/// An installed tool's file name, as the real tool table names it here.
+fn exe(name: &str) -> String {
+    format!("{name}{}", std::env::consts::EXE_SUFFIX)
+}
+
 fn zip_of(entries: &[(&str, &[u8])]) -> Vec<u8> {
     let mut out = Cursor::new(Vec::new());
     {
@@ -47,8 +52,8 @@ fn ffmpeg_tool() -> PlatformTool {
         },
         archive: ArchiveKind::Zip,
         members: vec![
-            ToolMember::new("bin/ffmpeg", "ffmpeg"),
-            ToolMember::new("bin/ffprobe", "ffprobe"),
+            ToolMember::new("bin/ffmpeg", exe("ffmpeg")),
+            ToolMember::new("bin/ffprobe", exe("ffprobe")),
         ],
         policy: UpdatePolicy::IfMissing,
         version_source: VersionSource::PublishedDate,
@@ -63,7 +68,7 @@ fn qjs_tool() -> PlatformTool {
             asset_name: "qjs-linux".into(),
         },
         archive: ArchiveKind::Raw,
-        members: vec![ToolMember::new("", "qjs")],
+        members: vec![ToolMember::new("", exe("qjs"))],
         policy: UpdatePolicy::WhenVersionChanges,
         version_source: VersionSource::Tag,
     }
@@ -159,9 +164,9 @@ async fn missing_tools_are_fetched_from_the_newest_release_and_recorded() {
     let mb = managed(&bin, &fetcher, vec![ffmpeg_tool(), qjs_tool()]);
     mb.check_now(CheckReason::Launch).await;
 
-    assert_eq!(std::fs::read(bin.join("ffmpeg")).unwrap(), b"FFMPEG");
-    assert_eq!(std::fs::read(bin.join("ffprobe")).unwrap(), b"FFPROBE");
-    assert_eq!(std::fs::read(bin.join("qjs")).unwrap(), b"QJS");
+    assert_eq!(std::fs::read(bin.join(exe("ffmpeg"))).unwrap(), b"FFMPEG");
+    assert_eq!(std::fs::read(bin.join(exe("ffprobe"))).unwrap(), b"FFPROBE");
+    assert_eq!(std::fs::read(bin.join(exe("qjs"))).unwrap(), b"QJS");
     let manifest = mb.manifest_for_testing();
     assert_eq!(manifest.ffmpeg_version.as_deref(), Some("2026-10-23"));
     assert_eq!(manifest.qjs_version.as_deref(), Some("v0.17.0"));
@@ -217,10 +222,10 @@ async fn an_installed_ffmpeg_costs_no_network_and_a_deleted_one_is_fetched_again
     assert_eq!(requests(&fetcher, "api.example"), 1);
     assert_eq!(requests(&fetcher, "dl.example"), 1);
 
-    std::fs::remove_file(bin.join("ffprobe")).unwrap();
+    std::fs::remove_file(bin.join(exe("ffprobe"))).unwrap();
     mb.check_now(CheckReason::Timer).await;
     assert_eq!(requests(&fetcher, "dl.example"), 2);
-    assert!(bin.join("ffprobe").exists());
+    assert!(bin.join(exe("ffprobe")).exists());
     assert_eq!(
         mb.manifest_for_testing().ffmpeg_version.as_deref(),
         Some("2026-10-24")
@@ -242,7 +247,7 @@ async fn qjs_follows_its_release_tag() {
     );
     let mb = managed(&bin, &fetcher, vec![qjs_tool()]);
     mb.check_now(CheckReason::Launch).await;
-    assert_eq!(std::fs::read(bin.join("qjs")).unwrap(), b"QJS-1");
+    assert_eq!(std::fs::read(bin.join(exe("qjs"))).unwrap(), b"QJS-1");
 
     // Same tag: the release is read, the file is not downloaded again.
     mb.check_now(CheckReason::Timer).await;
@@ -257,7 +262,7 @@ async fn qjs_follows_its_release_tag() {
         b"QJS-2",
     );
     mb.check_now(CheckReason::Timer).await;
-    assert_eq!(std::fs::read(bin.join("qjs")).unwrap(), b"QJS-2");
+    assert_eq!(std::fs::read(bin.join(exe("qjs"))).unwrap(), b"QJS-2");
     assert_eq!(mb.manifest_for_testing().qjs_version.as_deref(), Some("v2"));
 }
 
@@ -278,7 +283,7 @@ async fn a_checksum_mismatch_records_the_error_and_leaves_bin_clean() {
     );
     let mb = managed(&bin, &fetcher, vec![qjs_tool()]);
     mb.check_now(CheckReason::Launch).await;
-    assert!(!bin.join("qjs").exists());
+    assert!(!bin.join(exe("qjs")).exists());
     let manifest = mb.manifest_for_testing();
     assert!(manifest.qjs_version.is_none());
     assert_eq!(
@@ -304,7 +309,7 @@ async fn a_release_without_a_checksum_or_the_asset_is_refused() {
     );
     let mb = managed(&bin, &fetcher, vec![qjs_tool()]);
     mb.check_now(CheckReason::Launch).await;
-    assert!(!bin.join("qjs").exists());
+    assert!(!bin.join(exe("qjs")).exists());
     assert_eq!(
         mb.manifest_for_testing().last_error.as_deref(),
         Some("fetch qjs: the release has no checksum for qjs-linux")
@@ -337,7 +342,7 @@ async fn a_failed_fetch_is_retried_by_the_next_check() {
     let mb = managed(&bin, &fetcher, vec![qjs_tool()]);
     mb.check_now(CheckReason::Launch).await;
     assert!(matches!(mb.tools_activity(), ToolsActivity::Failed(_)));
-    assert!(!bin.join("qjs").exists());
+    assert!(!bin.join(exe("qjs")).exists());
 
     publish_ok(
         &fetcher,
@@ -349,7 +354,7 @@ async fn a_failed_fetch_is_retried_by_the_next_check() {
     );
     mb.check_now(CheckReason::Timer).await;
     assert_eq!(mb.tools_activity(), ToolsActivity::Idle);
-    assert_eq!(std::fs::read(bin.join("qjs")).unwrap(), b"QJS");
+    assert_eq!(std::fs::read(bin.join(exe("qjs"))).unwrap(), b"QJS");
     assert!(mb.manifest_for_testing().last_error.is_none());
 }
 
@@ -413,7 +418,7 @@ fn site_tool(file: &str) -> PlatformTool {
             latest_url: format!("{SITE_LATEST}/{file}.zip"),
         },
         archive: ArchiveKind::Zip,
-        members: vec![ToolMember::new(file, file)],
+        members: vec![ToolMember::new(file, exe(file))],
         policy: UpdatePolicy::IfMissing,
         version_source: VersionSource::BuildId,
     }
@@ -449,8 +454,8 @@ async fn a_build_behind_a_latest_address_is_checked_against_the_checksum_beside_
     );
     mb.check_now(CheckReason::Launch).await;
 
-    assert_eq!(std::fs::read(bin.join("ffmpeg")).unwrap(), b"FFMPEG");
-    assert_eq!(std::fs::read(bin.join("ffprobe")).unwrap(), b"FFPROBE");
+    assert_eq!(std::fs::read(bin.join(exe("ffmpeg"))).unwrap(), b"FFMPEG");
+    assert_eq!(std::fs::read(bin.join(exe("ffprobe"))).unwrap(), b"FFPROBE");
     assert_eq!(
         mb.manifest_for_testing().ffmpeg_version.as_deref(),
         Some("1792_N-127")
@@ -484,7 +489,7 @@ async fn a_build_whose_checksum_does_not_match_installs_nothing() {
     let mb = managed(&bin, &fetcher, vec![site_tool("ffmpeg")]);
     mb.check_now(CheckReason::Launch).await;
 
-    assert!(!bin.join("ffmpeg").exists());
+    assert!(!bin.join(exe("ffmpeg")).exists());
     assert!(matches!(mb.tools_activity(), ToolsActivity::Failed(_)));
 }
 
@@ -502,6 +507,6 @@ async fn a_checksum_file_without_a_checksum_installs_nothing() {
     let mb = managed(&bin, &fetcher, vec![site_tool("ffmpeg")]);
     mb.check_now(CheckReason::Launch).await;
 
-    assert!(!bin.join("ffmpeg").exists());
+    assert!(!bin.join(exe("ffmpeg")).exists());
     assert!(matches!(mb.tools_activity(), ToolsActivity::Failed(_)));
 }
