@@ -18,6 +18,7 @@ use futures::stream;
 use http_body_util::combinators::BoxBody;
 use http_body_util::{BodyExt, Full, StreamBody};
 use hyper::body::Frame;
+use hyper::header::HeaderValue;
 use hyper::service::service_fn;
 use hyper::{HeaderMap, Request, Response};
 use hyper_util::rt::TokioIo;
@@ -305,6 +306,8 @@ async fn respond(
 
     let mut response = Response::builder().status(planned.status);
     for (name, value) in &planned.headers {
+        // Raw bytes, as a real server sends them: `http` refuses non-ASCII strings.
+        let value = HeaderValue::from_bytes(value.as_bytes()).expect("a header value");
         response = response.header(name, value);
     }
     Ok(response.body(body).expect("a valid loopback response"))
